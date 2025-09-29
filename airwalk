@@ -1,0 +1,105 @@
+--// Toggle GUI with + Sign + Smooth Up + Button Press Animation + Hover Effect
+--// By Pi Ca Po
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+
+-- Press animation function
+local function PressAnim(btn)
+    local tweenIn = TweenService:Create(btn, TweenInfo.new(0.08), {Size = btn.Size - UDim2.new(0, 3, 0, 3)})
+    local tweenOut = TweenService:Create(btn, TweenInfo.new(0.08), {Size = btn.Size})
+    tweenIn:Play()
+    tweenIn.Completed:Wait()
+    tweenOut:Play()
+end
+
+-- Hover effect function
+local function AddHoverEffect(button, normalColor, hoverColor)
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = hoverColor}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = normalColor}):Play()
+    end)
+end
+
+-- Main button
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 25, 0, 40)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.1, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 250)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.SourceSansBold
+ToggleBtn.TextSize = 16
+ToggleBtn.Text = "ON"
+ToggleBtn.Parent = ScreenGui
+
+-- Corner
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = ToggleBtn
+
+-- Plus button (hidden by default)
+local Plus = Instance.new("TextButton")
+Plus.Size = UDim2.new(0, 15, 0, 15)
+Plus.Position = UDim2.new(0.5, -7, 1, -15)
+Plus.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Plus.Text = "+"
+Plus.TextColor3 = Color3.fromRGB(50, 150, 250)
+Plus.Font = Enum.Font.SourceSansBold
+Plus.TextSize = 14
+Plus.Visible = false
+Plus.Parent = ToggleBtn
+
+-- Corner for +
+local PlusCorner = Instance.new("UICorner")
+PlusCorner.CornerRadius = UDim.new(0, 4)
+PlusCorner.Parent = Plus
+
+-- Add hover effect
+AddHoverEffect(ToggleBtn, Color3.fromRGB(50, 150, 250), Color3.fromRGB(80, 180, 255))
+AddHoverEffect(Plus, Color3.fromRGB(255, 255, 255), Color3.fromRGB(230, 230, 230))
+
+-- State
+local enabled = true
+
+-- ON/OFF button click
+ToggleBtn.MouseButton1Click:Connect(function()
+    PressAnim(ToggleBtn)
+    enabled = not enabled
+    if enabled then
+        ToggleBtn.Text = "ON"
+        ToggleBtn.Size = UDim2.new(0, 25, 0, 40)
+        Plus.Visible = false
+    else
+        ToggleBtn.Text = "OFF"
+        ToggleBtn.Size = UDim2.new(0, 40, 0, 40)
+        Plus.Visible = true
+    end
+end)
+
+-- Plus button click
+Plus.MouseButton1Click:Connect(function()
+    PressAnim(Plus)
+
+    if hrp and hrp.Parent then
+        local goal = {}
+        goal.CFrame = hrp.CFrame + Vector3.new(0, 8, 0)
+
+        local tweenInfo = TweenInfo.new(
+            1.5,
+            Enum.EasingStyle.Sine,
+            Enum.EasingDirection.Out
+        )
+
+        local tween = TweenService:Create(hrp, tweenInfo, goal)
+        tween:Play()
+    end
+end)
